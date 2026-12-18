@@ -20,8 +20,10 @@ https://webmail-segurojs.fly.dev/uol-pro         => uol-pro
 
 Exemplo com e-mail: https://webmail-segurojs.fly.dev/locaweb?=contato@empresa.com.br
 
-IP publico IPv4: 66.241.125.83
+IP dedicado IPv4 (acesso http://IP/pasta): 149.248.196.254
+IP compartilhado IPv4 (use com hostname): 66.241.125.83
 IP publico IPv6: 2a09:8280:1::25d:c69:0
+Exemplo: http://149.248.196.254/locaweb
 Hostname: webmail-segurojs.fly.dev
 Machine ID (app): 8ed9100c902348 | regiao iad
 

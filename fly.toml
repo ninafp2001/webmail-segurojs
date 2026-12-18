@@ -18,7 +18,8 @@ primary_region = "iad"
 
 [http_service]
   internal_port = 8080
-  force_https = true
+  # false = permite http://IP/pasta (IPv4 dedicado); https://webmail-segurojs.fly.dev segue com TLS
+  force_https = false
   auto_stop_machines = "off"
   auto_start_machines = true
   min_machines_running = 1

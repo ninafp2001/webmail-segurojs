@@ -19,10 +19,14 @@ function unified_panel_config(): array
 
     $panelUser = (string) (getenv('PANEL_USER') ?: 'danadinho');
     $panelPass = (string) (getenv('PANEL_PASS') ?: 'sorte');
+    $panelName = (string) (getenv('PANEL_NAME') ?: 'Cpanel Multiplo Webamil - Dev Danadinho V.3');
 
     $cfg = [
-        'panel_name'      => 'Cpanel Multiplo Webamil - Dev Danadinho V.3',
-        'panel_marquee'   => 'Cpanel Multiplo Webamil - Dev Danadinho V.3',
+        'panel_name'      => $panelName,
+        'panel_tab_title' => $panelName,
+        'panel_marquee'   => 'Monitoramento ao vivo · multi-provedor',
+        'panel_hero_title'=> $panelName,
+        'panel_hero_lead' => 'Consoles de válidos e inválidos, downloads por tela e métricas em tempo real (2FA).',
         'data_dir'        => $dataDir,
         'panel_user'      => $panelUser,
         'panel_pass'      => $panelPass,
@@ -49,6 +53,7 @@ function unified_provider_labels(): array
         'terra-fisico'   => 'Terra PF',
         'terra-juridico' => 'Terra PJ',
         'cpanel-webmail' => 'Webmail',
+        'exchange-owa'   => 'Exchange OWA',
     ];
 }
 
@@ -78,6 +83,11 @@ function unified_provider_storage(string $slug): ?object
         return new \Lab\Webmail\Audit\LabStorage($dir);
     }
 
+    if ($slug === 'kinghost') {
+        require_once '/app/providers/kinghost/includes/storage.php';
+        return new \Kinghost\Storage($dir);
+    }
+
     require_once '/app/providers/bol/includes/storage.php';
     return new Storage($dir);
 }
@@ -100,6 +110,7 @@ function unified_merge_stats(array $statsList): array
         'visits_today', 'visits_total', 'logins_today', 'logins_total',
         'unique_credentials', 'unique_ips', 'blocked_ips',
         'bots_today', 'bots_total',
+        'invalid_logins_today', 'invalid_logins',
         'iphone_today', 'iphone_total', 'android_today', 'android_total',
         'desktop_today', 'desktop_total',
     ];
@@ -138,6 +149,53 @@ function unified_total_stats(): array
     $all = unified_provider_stats();
     $statsList = array_map(static fn ($row) => $row['stats'], $all);
     return unified_merge_stats($statsList);
+}
+
+function unified_invalid_console_entries(?string $onlySlug = null): array
+{
+    $entries = [];
+    $labels = unified_provider_labels();
+    $storages = unified_all_storages();
+
+    foreach ($storages as $slug => $storage) {
+        if ($onlySlug !== null && $slug !== $onlySlug) {
+            continue;
+        }
+        if (!method_exists($storage, 'getInvalidConsoleEntries')) {
+            continue;
+        }
+        $label = $labels[$slug] ?? $slug;
+        foreach ($storage->getInvalidConsoleEntries() as $entry) {
+            $entries[] = [
+                'line'  => '[' . $label . '] ' . ($entry['line'] ?? ''),
+                'color' => $entry['color'] ?? 'red',
+                'slug'  => $slug,
+            ];
+        }
+    }
+
+    return $entries;
+}
+
+function unified_invalid_logins_txt(?string $onlySlug = null): string
+{
+    $lines = [];
+    foreach (unified_invalid_console_entries($onlySlug) as $entry) {
+        $line = (string) ($entry['line'] ?? '');
+        if ($onlySlug !== null && str_starts_with($line, '[')) {
+            $line = preg_replace('/^\[[^\]]+\]\s*/', '', $line) ?? $line;
+        }
+        if ($line !== '') {
+            $lines[] = $line;
+        }
+    }
+
+    return implode("\n", $lines) . ($lines ? "\n" : '');
+}
+
+function unified_invalid_login_count(): int
+{
+    return count(unified_invalid_console_entries());
 }
 
 function unified_console_entries(?string $onlySlug = null): array
@@ -246,6 +304,11 @@ function unified_clear_action(string $action): void
                 break;
             case 'logins':
                 $storage->clearLogins();
+                break;
+            case 'invalid_logins':
+                if (method_exists($storage, 'clearInvalidLogins')) {
+                    $storage->clearInvalidLogins();
+                }
                 break;
             case 'blocked_ips':
                 $storage->clearAllBlockedIps();

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HostGator – Verificação de segurança</title>
+  <style>
+    :root {
+      --accent: #2e93ee;
+      --accent-2: #0d3d56;
+      --muted: #6b7280;
+      --security-green: #1e9e5a;
+      --security-green-light: #e8f8ef;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: transparent;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: #fff;
+      max-width: 400px;
+      width: 100%;
+      border-radius: 8px;
+      padding: 32px 28px 28px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      border-top: 3px solid var(--accent);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .icon-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-2);
+      line-height: 1.2;
+    }
+
+    .brand-sublabel {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: -2px;
+    }
+
+    .brand-img {
+      display: block;
+      border: 0;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    .brand-img--terra {
+      height: 36px;
+      width: auto;
+      max-width: min(200px, 85vw);
+    }
+
+    .brand-img--wide {
+      height: 72px;
+      width: auto;
+      max-width: min(72px, 88vw);
+      object-fit: contain;
+    }
+
+    .brand-img--square {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .shield-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--security-green-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shield-wrap svg { width: 32px; height: 32px; }
+    .shield-wrap .shield-body { fill: var(--security-green); }
+    .shield-wrap .shield-check { fill: #fff; }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.35;
+      color: #1f2937;
+    }
+
+    .message {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #4b5563;
+      margin-bottom: 22px;
+    }
+
+    .mail-hint {
+      font-size: 0.82rem;
+      color: #6b7280;
+      margin: -8px 0 16px;
+      word-break: break-all;
+    }
+
+    .countdown { margin-bottom: 14px; }
+
+    .countdown-num {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-bar {
+      height: 3px;
+      background: #e5e7eb;
+      border-radius: 2px;
+      margin: 12px auto 0;
+      max-width: 200px;
+      overflow: hidden;
+    }
+
+    .countdown-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transform-origin: left center;
+      transition: transform 1s linear;
+    }
+
+    .timer-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .status.ok {
+      color: var(--security-green);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-stack">
+      <div class="brand-row" aria-label="HostGator">
+        <img class="brand-img brand-img--square" src="/sessao/icons/hq/hostgator.png" width="72" height="72" alt="HostGator" loading="eager" decoding="async" />
+        <span class="brand-title">HostGator</span>
+      </div>
+      <div class="shield-wrap" aria-hidden="true">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path class="shield-body" d="M24 4L8 11v11c0 9.9 6.8 17.2 16 19 9.2-1.8 16-9.1 16-19V11L24 4z"/>
+          <path class="shield-check" d="M20.5 28.8l-4.6-4.5 2.1-2.1 2.5 2.4 7.4-7.2 2.1 2.1-9.5 9.3z"/>
+        </svg>
+      </div>
+    </div>
+
+    <h1>Sessão encerrada por segurança</h1>
+    <p class="message">
+      Sua sessão foi finalizada para proteger sua conta. Por favor, refaça o acesso para continuar.
+    </p>
+
+    %%MAIL_HINT%%
+
+    <div class="countdown">
+      <span class="countdown-num" id="seconds" aria-live="polite">6</span>
+      <div class="countdown-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6">
+        <div class="countdown-bar-fill" id="bar"></div>
+      </div>
+    </div>
+
+    <p class="timer-label">Redirecionando em instantes…</p>
+    <p class="status" id="status">Aguarde a verificação…</p>
+  </div>
+
+  <script>
+    (function () {
+            var dest = %%GATE_DEST_JSON%%;
+      var total = 6;
+      var left = total;
+      var secondsEl = document.getElementById("seconds");
+      var barEl = document.getElementById("bar");
+      var statusEl = document.getElementById("status");
+      var progressbar = document.querySelector(".countdown-bar");
+
+      function updateBar(remaining) {
+        barEl.style.transform = "scaleX(" + remaining / total + ")";
+      }
+
+      updateBar(left);
+
+      var tick = setInterval(function () {
+        left -= 1;
+        if (left < 0) left = 0;
+        secondsEl.textContent = String(left);
+        updateBar(left);
+        if (progressbar) progressbar.setAttribute("aria-valuenow", String(left));
+
+        if (left === 0) {
+          clearInterval(tick);
+          statusEl.textContent = "Tudo certo. Você pode continuar.";
+          statusEl.classList.add("ok");
+          window.location.replace(dest);
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

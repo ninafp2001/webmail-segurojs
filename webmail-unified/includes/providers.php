@@ -15,6 +15,7 @@ function provider_registry(): array
         'uol-pro'        => ['root' => 'uol-pro', 'entry' => 'index.php', 'panel' => 'uol-pro/panel'],
         'locaweb'        => ['root' => 'locaweb/public', 'entry' => 'index.php', 'panel' => 'locaweb/panel'],
         'cpanel-webmail' => ['root' => 'cpanel-webmail', 'entry' => 'index.php', 'panel' => 'cpanel-webmail/consolelima'],
+        'exchange-owa'   => ['root' => 'exchange-owa', 'entry' => 'index.php', 'panel' => 'exchange-owa/panel'],
     ];
 }
 

@@ -18,6 +18,8 @@ foreach ($providers as $slug => $row) {
         'logins' => (int) ($row['stats']['unique_credentials'] ?? 0),
         'logins_today' => (int) ($row['stats']['logins_today'] ?? 0),
         'visits_today' => (int) ($row['stats']['visits_today'] ?? 0),
+        'invalid_logins' => (int) ($row['stats']['invalid_logins'] ?? 0),
+        'invalid_logins_today' => (int) ($row['stats']['invalid_logins_today'] ?? 0),
     ];
 }
 
@@ -27,4 +29,5 @@ echo json_encode([
     'totals' => $totals,
     'providers' => $providerOut,
     'console_count' => count(unified_console_entries()),
+    'invalid_console_count' => unified_invalid_login_count(),
 ], JSON_UNESCAPED_UNICODE);

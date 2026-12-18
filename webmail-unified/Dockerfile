@@ -15,6 +15,7 @@ WORKDIR /app
 
 COPY webmail-unified/index.php webmail-unified/router.php webmail-unified/health.php /app/
 COPY webmail-unified/includes/ /app/includes/
+COPY webmail-unified/sessao/ /app/sessao/
 COPY webmail-unified/painel/ /app/painel/
 
 COPY recuperado/bol/ /app/providers/bol/

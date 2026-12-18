@@ -47,6 +47,14 @@ painel_header('Alterar senha', 'senha');
 ?>
 
 <div class="panel">
+    <div class="senha-2fa-tabs" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <span class="nav-pill active">Senha</span>
+        <?php if ($deviceCount < TOTP_MAX_DEVICES): ?>
+            <a href="setup_2fa.php" class="nav-pill">2FA — cadastrar aparelho</a>
+        <?php else: ?>
+            <a href="setup_2fa.php" class="nav-pill" title="2 aparelhos cadastrados">2FA ✓ (2 aparelhos)</a>
+        <?php endif; ?>
+    </div>
     <h2>Alterar senha do painel</h2>
     <?php if ($ok): ?><div class="flash flash-ok"><?= e($ok) ?></div><?php endif; ?>
     <?php if ($error): ?><div class="flash flash-error"><?= e($error) ?></div><?php endif; ?>

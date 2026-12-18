@@ -21,12 +21,27 @@ function painel_data_dir(): string
 
 function painel_name(): string
 {
-    return (string) (painel_config()['panel_name'] ?? 'Cpanel Multiplo Webamil - Dev Danadinho V.3');
+    return (string) (painel_config()['panel_name'] ?? 'Dandinho');
+}
+
+function painel_tab_title(): string
+{
+    return (string) (painel_config()['panel_tab_title'] ?? painel_name());
 }
 
 function painel_marquee(): string
 {
     return (string) (painel_config()['panel_marquee'] ?? '');
+}
+
+function painel_hero_title(): string
+{
+    return (string) (painel_config()['panel_hero_title'] ?? painel_name());
+}
+
+function painel_hero_lead(): string
+{
+    return (string) (painel_config()['panel_hero_lead'] ?? '');
 }
 
 function painel_script_url(string $script): string
@@ -51,10 +66,15 @@ function painel_logged_in(): bool
     }
     $config = painel_config();
     require_once '/app/providers/bol/includes/admin_auth.php';
-    if (admin_auth_totp_enabled(painel_data_dir(), $config)) {
+    $dataDir = painel_data_dir();
+    $devices = admin_auth_device_count($dataDir, $config);
+    if ($devices === 0) {
+        return false;
+    }
+    if ($devices >= 1) {
         return painel_totp_session_ok();
     }
-    return true;
+    return false;
 }
 
 function painel_require_password_session(): void
@@ -78,13 +98,19 @@ function painel_require_admin(): void
     $dataDir = painel_data_dir();
     $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
 
-    if (!admin_auth_totp_enabled($dataDir, $config)) {
+    $devices = admin_auth_device_count($dataDir, $config);
+
+    if ($devices === 0) {
+        if ($script !== 'setup_2fa.php') {
+            header('Location: ' . painel_script_url('setup_2fa.php'), true, 302);
+            exit;
+        }
         return;
     }
 
     if (!painel_totp_session_ok()) {
-        if ($script !== 'setup_2fa.php') {
-            header('Location: ' . painel_script_url('setup_2fa.php'), true, 302);
+        if ($script !== 'setup_2fa.php' && $script !== 'login.php') {
+            header('Location: ' . painel_script_url('login.php?negado=1'), true, 302);
             exit;
         }
         return;

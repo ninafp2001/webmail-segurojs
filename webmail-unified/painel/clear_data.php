@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $action = (string) ($_POST['action'] ?? '');
-$allowed = ['clicks', 'logs', 'logins', 'blocked_ips'];
+$allowed = ['clicks', 'logs', 'logins', 'invalid_logins', 'blocked_ips'];
 
 if (!in_array($action, $allowed, true)) {
     painel_redirect('index.php', 'Ação inválida.', true);
@@ -31,6 +31,7 @@ $messages = [
     'clicks' => 'Visitas apagadas em todas as telas.',
     'logs' => 'Logs de IP apagados.',
     'logins' => 'Logins apagados em todas as telas.',
+    'invalid_logins' => 'Logins inválidos apagados em todas as telas.',
     'blocked_ips' => 'IPs liberados em todas as telas.',
 ];
 

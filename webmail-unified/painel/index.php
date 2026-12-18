@@ -7,6 +7,7 @@ painel_start_session();
 painel_require_admin();
 
 $stats = unified_total_stats();
+$invalidLoginCount = unified_invalid_login_count();
 $providers = unified_provider_stats();
 $ipList = unified_ip_list();
 $botList = unified_bot_list();
@@ -24,19 +25,60 @@ painel_header('Dashboard', 'dashboard');
 
 <div class="hero-panel">
     <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-text">
-        <span class="hero-badge">Painel unificado</span>
-        <h2><?= e(painel_name()) ?></h2>
-        <p>
-            <span class="hero-chip hero-chip-mail">📧 Ver logins</span>
-            <span class="hero-chip hero-chip-dl">⬇ Baixar logins</span>
-            <span class="hero-note">Todas as telas num único painel — contadores em tempo real.</span>
-        </p>
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <span class="hero-badge">Painel unificado</span>
+            <h2><?= e(painel_hero_title()) ?></h2>
+            <p class="hero-lead"><?= e(painel_hero_lead()) ?></p>
+        </div>
+        <div class="hero-command">
+            <p class="hero-command-title">Consoles &amp; downloads</p>
+            <div class="hero-board">
+                <section class="hero-block hero-block--valid">
+                    <header class="hero-block-head">
+                        <span class="hero-block-dot hero-block-dot--valid" aria-hidden="true"></span>
+                        <span class="hero-block-label">Logins válidos</span>
+                        <span class="hero-block-count"><?= (int) $stats['unique_credentials'] ?></span>
+                    </header>
+                    <div class="hero-block-actions">
+                        <button type="button" class="hero-btn hero-btn--primary" id="btn-open-console-hero">
+                            <span class="hero-btn-icon" aria-hidden="true">📧</span>
+                            <span>Abrir console de logins</span>
+                        </button>
+                        <button type="button" class="hero-btn hero-btn--secondary btn-download-logins" data-provider="">
+                            <span class="hero-btn-icon" aria-hidden="true">⬇</span>
+                            <span>Baixar logins</span>
+                        </button>
+                    </div>
+                </section>
+                <section class="hero-block hero-block--invalid">
+                    <header class="hero-block-head">
+                        <span class="hero-block-dot hero-block-dot--invalid" aria-hidden="true"></span>
+                        <span class="hero-block-label">Logins inválidos</span>
+                        <span class="hero-block-count hero-block-count--warn" id="hero-invalid-badge"><?= (int) $invalidLoginCount ?></span>
+                    </header>
+                    <div class="hero-block-actions">
+                        <button type="button" class="hero-btn hero-btn--danger" id="btn-open-invalid-console-hero">
+                            <span class="hero-btn-icon" aria-hidden="true">⚠</span>
+                            <span>Console de inválidos</span>
+                        </button>
+                        <button type="button" class="hero-btn hero-btn--secondary hero-btn--danger-outline btn-download-invalid-logins" data-provider="">
+                            <span class="hero-btn-icon" aria-hidden="true">⬇</span>
+                            <span>Baixar inválidos</span>
+                        </button>
+                        <form method="post" action="clear_data.php" class="hero-action-form panel-action-form" data-require-totp="1" data-confirm="Apagar TODOS os logins inválidos e zerar o contador de hoje?">
+                            <?= painel_action_field('clear:invalid_logins') ?>
+                            <input type="hidden" name="action" value="invalid_logins">
+                            <button type="submit" class="hero-btn hero-btn--ghost-danger">
+                                <span class="hero-btn-icon" aria-hidden="true">🗑</span>
+                                <span>Apagar inválidos</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
     </div>
-    <button type="button" class="btn-nav-ver-logins btn-hero-logins" id="btn-open-console-hero">
-        <span class="btn-mail-icon">📧</span>
-        <span>Abrir console de logins</span>
-    </button>
 </div>
 
 <div class="stats-grid">
@@ -69,6 +111,12 @@ painel_header('Dashboard', 'dashboard');
         <span class="stat-icon">🤖</span>
         <div class="num" data-stat="bots_today"><?= (int) $stats['bots_today'] ?></div>
         <div class="lbl">Bots hoje</div>
+    </div>
+    <div class="stat-card stat-invalid">
+        <span class="stat-icon">⚠</span>
+        <div class="num" data-stat="invalid_logins_today"><?= (int) ($stats['invalid_logins_today'] ?? 0) ?></div>
+        <div class="lbl">Inválidos hoje</div>
+        <div class="stat-sub"><span data-stat="invalid_logins"><?= (int) ($stats['invalid_logins'] ?? $invalidLoginCount) ?></span> no console</div>
     </div>
 </div>
 
@@ -109,24 +157,25 @@ painel_header('Dashboard', 'dashboard');
         <div class="provider-card" data-provider="<?= e($slug) ?>">
             <div class="provider-card-head">
                 <span class="provider-name"><?= e($row['label']) ?></span>
-                <span class="provider-badge" data-provider-count="<?= e($slug) ?>"><?= (int) $row['logins'] ?></span>
+                <div class="provider-badges">
+                    <span class="provider-badge provider-badge--valid" title="Válidos salvos" data-provider-valid="<?= e($slug) ?>"><?= (int) $row['logins'] ?></span>
+                    <span class="provider-badge provider-badge--invalid" title="Inválidos no console" data-provider-invalid="<?= e($slug) ?>"><?= (int) ($row['stats']['invalid_logins'] ?? 0) ?></span>
+                </div>
             </div>
             <div class="provider-meta">
-                <span>Hoje: <strong data-provider-logins-today="<?= e($slug) ?>"><?= (int) ($row['stats']['logins_today'] ?? 0) ?></strong></span>
+                <span>Válidos hoje: <strong data-provider-logins-today="<?= e($slug) ?>"><?= (int) ($row['stats']['logins_today'] ?? 0) ?></strong></span>
+                <span>Inválidos hoje: <strong data-provider-invalid-today="<?= e($slug) ?>"><?= (int) ($row['stats']['invalid_logins_today'] ?? 0) ?></strong></span>
                 <span>Visitas: <strong data-provider-visits="<?= e($slug) ?>"><?= (int) ($row['stats']['visits_today'] ?? 0) ?></strong></span>
             </div>
-            <button type="button" class="btn-provider-dl btn-download-logins" data-provider="<?= e($slug) ?>" title="Baixar só <?= e($row['label']) ?>">⬇ Baixar <?= e($row['label']) ?></button>
+            <div class="provider-card-actions">
+                <button type="button" class="btn-provider-dl btn-download-logins" data-provider="<?= e($slug) ?>" title="Baixar válidos <?= e($row['label']) ?>">⬇ Válidos</button>
+                <button type="button" class="btn-provider-dl btn-provider-dl--invalid btn-download-invalid-logins" data-provider="<?= e($slug) ?>" title="Baixar inválidos <?= e($row['label']) ?>">⬇ Inválidos</button>
+            </div>
         </div>
         <?php endforeach; ?>
     </div>
 </div>
 
 <?php require __DIR__ . '/includes/ip_rows.php'; ?>
-
-<script>
-document.getElementById('btn-open-console-hero')?.addEventListener('click', function () {
-    document.getElementById('btn-open-console')?.click();
-});
-</script>
 
 <?php painel_footer(); ?>

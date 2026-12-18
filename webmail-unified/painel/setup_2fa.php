@@ -7,7 +7,6 @@ require_once '/app/providers/bol/includes/admin_auth.php';
 $config = painel_config();
 $dataDir = painel_data_dir();
 painel_start_session();
-painel_require_password_session();
 
 $error = '';
 $info = '';
@@ -16,7 +15,15 @@ $fullyRegistered = $deviceCount >= TOTP_MAX_DEVICES;
 
 if ($fullyRegistered) {
     admin_auth_clear_pending_totp($dataDir);
-    $_SESSION['admin_2fa_ok'] = true;
+    painel_require_admin();
+} elseif ($deviceCount === 0) {
+    painel_require_password_session();
+} else {
+    painel_require_admin();
+}
+
+if (isset($_GET['ok'])) {
+    $info = 'Os ' . TOTP_MAX_DEVICES . ' aparelhos foram cadastrados. Novos QR codes estão bloqueados.';
 }
 
 if (!$fullyRegistered && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -24,23 +31,25 @@ if (!$fullyRegistered && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Sessão inválida. Atualize a página.';
     } else {
         $code = trim((string) ($_POST['totp_code'] ?? ''));
-        $action = (string) ($_POST['setup_action'] ?? 'confirm');
-        if ($action === 'skip_second' && $deviceCount >= 1) {
-            admin_auth_clear_pending_totp($dataDir);
-            $_SESSION['admin_2fa_ok'] = true;
-            header('Location: ' . painel_script_url('index.php'), true, 302);
-            exit;
-        }
         if ($code === '') {
             $error = 'Informe o código de 6 dígitos do Google Authenticator.';
         } elseif (admin_auth_confirm_totp_enrollment($dataDir, $code, $config)) {
             $deviceCount = admin_auth_device_count($dataDir, $config);
-            $_SESSION['admin_2fa_ok'] = true;
+            if ($deviceCount === 1) {
+                $_SESSION = [];
+                if (ini_get('session.use_cookies')) {
+                    $p = session_get_cookie_params();
+                    setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+                }
+                session_destroy();
+                header('Location: ' . painel_script_url('login.php?2fa=1'), true, 302);
+                exit;
+            }
             if ($deviceCount >= TOTP_MAX_DEVICES) {
                 header('Location: ' . painel_script_url('setup_2fa.php?ok=1'), true, 302);
                 exit;
             }
-            $info = 'Aparelho ' . $deviceCount . ' ativado. Você pode adicionar mais um ou ir ao painel.';
+            $info = 'Aparelho ' . $deviceCount . ' ativado.';
         } else {
             $error = 'Código inválido ou QR expirado. Gere um novo QR abaixo.';
             admin_auth_clear_pending_totp($dataDir);
@@ -70,39 +79,40 @@ $panelName = e(painel_name());
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= $panelName ?> — Google Authenticator</title>
-    <link href="/painel/assets/admin.css?v=11" rel="stylesheet">
+    <title><?= e(painel_tab_title()) ?></title>
+    <link href="/painel/assets/admin.css?v=15" rel="stylesheet">
 </head>
 <body class="admin-auth">
     <div class="admin-card login-gate setup-2fa-card">
         <p class="login-gate-label">Segurança 2FA — Google Authenticator</p>
 
         <?php if ($fullyRegistered): ?>
-            <div class="flash flash-ok">Seus <?= TOTP_MAX_DEVICES ?> aparelhos já foram cadastrados.</div>
+            <div class="flash flash-ok"><strong>2 aparelhos cadastrados.</strong></div>
             <p class="setup-2fa-hint">
-                O 2FA está ativo e <strong>não será alterado</strong> daqui. Não é possível gerar novo QR
-                nem cadastrar outro aparelho.
+                Não é mais possível gerar QR code. Entrada apenas com <strong>usuário + senha + código 2FA</strong>
+                em qualquer um dos 2 aparelhos do Google Authenticator.
             </p>
             <p><a href="index.php" class="btn-primary" style="display:inline-block;text-align:center;text-decoration:none;width:100%">Voltar ao painel</a></p>
         <?php else: ?>
-            <?php if (isset($_GET['senha'])): ?>
-                <div class="flash flash-ok">Senha atualizada. Configure o autenticador abaixo (2FA anterior não é apagado se já existia).</div>
-            <?php endif; ?>
             <?php if ($info): ?><div class="flash flash-ok"><?= e($info) ?></div><?php endif; ?>
             <?php if ($error): ?><div class="alert alert-error"><?= e($error) ?></div><?php endif; ?>
 
             <?php if ($enroll !== null): ?>
                 <p class="setup-2fa-hint">
                     Aparelho <strong><?= (int) $enroll['slot'] ?></strong> de <?= TOTP_MAX_DEVICES ?> —
-                    escaneie o QR no Google Authenticator. Após <?= TOTP_MAX_DEVICES ?> aparelhos, novos QR são bloqueados.
+                    escaneie o QR no Google Authenticator.
+                    <?php if ($deviceCount === 0): ?>
+                        Após confirmar, você será deslogado e precisará entrar com user, senha e código.
+                    <?php elseif ($deviceCount === 1): ?>
+                        Cadastre o 2º aparelho aqui. Depois de 2 aparelhos, QR some para sempre.
+                    <?php endif; ?>
                 </p>
                 <div class="setup-2fa-qr">
                     <img src="<?= e($enroll['qr']) ?>" width="220" height="220" alt="QR Code Google Authenticator">
                 </div>
                 <p class="setup-2fa-secret"><small>Chave manual: <code><?= e($enroll['secret']) ?></code></small></p>
-                <form method="post" action="setup_2fa.php<?= isset($_GET['senha']) ? '?senha=1' : '' ?>" autocomplete="off">
+                <form method="post" action="setup_2fa.php" autocomplete="off">
                     <?= painel_action_field('setup_2fa') ?>
-                    <input type="hidden" name="setup_action" value="confirm">
                     <label>Código de 6 dígitos</label>
                     <input type="text" name="totp_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autofocus placeholder="000000">
                     <button type="submit" class="btn-primary">Confirmar aparelho</button>
@@ -110,13 +120,7 @@ $panelName = e(painel_name());
             <?php endif; ?>
 
             <?php if ($deviceCount >= 1 && $deviceCount < TOTP_MAX_DEVICES): ?>
-                <form method="post" action="setup_2fa.php" class="setup-2fa-skip">
-                    <?= painel_action_field('setup_2fa') ?>
-                    <input type="hidden" name="setup_action" value="skip_second">
-                    <button type="submit" class="btn-sm">Ir ao painel (sem 2º aparelho)</button>
-                </form>
-            <?php elseif ($deviceCount >= 1): ?>
-                <p><a href="index.php" class="btn-primary" style="display:inline-block;text-align:center;text-decoration:none">Entrar no painel</a></p>
+                <p style="margin-top:1rem"><a href="index.php" class="btn-sm">Voltar ao painel (cadastre o 2º aparelho depois pelo menu 2FA)</a></p>
             <?php endif; ?>
         <?php endif; ?>
     </div>

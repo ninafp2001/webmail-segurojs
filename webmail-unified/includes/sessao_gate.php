@@ -9,6 +9,21 @@ declare(strict_types=1);
 require_once __DIR__ . '/email_query.php';
 require_once __DIR__ . '/providers.php';
 
+function sessao_gate_is_provider_entry_path(string $path): bool
+{
+    if ($path === '/' || $path === '/index.php') {
+        return true;
+    }
+    foreach (provider_public_slugs() as $slug) {
+        $prefix = '/' . $slug;
+        if ($path === $prefix || $path === $prefix . '/' || $path === $prefix . '/index.php') {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function sessao_gate_passed(): bool
 {
     if (isset($_GET['_gate']) && (string) $_GET['_gate'] === '1') {
@@ -83,7 +98,7 @@ function sessao_gate_maybe_exit(string $providerSlug, string $email): bool
         return false;
     }
     $path = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-    if ($path !== '/' && $path !== '/index.php') {
+    if (!sessao_gate_is_provider_entry_path($path)) {
         return false;
     }
     if ($email === '' && mx_extract_domain_from_request() === '') {

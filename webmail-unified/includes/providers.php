@@ -2,6 +2,23 @@
 declare(strict_types=1);
 
 /** Slug => caminho relativo a /app/providers */
+/** URLs públicas por pasta (/bol, /locaweb, …) — sem roteamento MX na raiz. */
+function provider_public_slugs(): array
+{
+    return [
+        'bol',
+        'cpanel-webmail',
+        'hostgator',
+        'hostinger',
+        'kinghost',
+        'locaweb',
+        'terra-fisico',
+        'terra-juridico',
+        'uol-fisico',
+        'uol-pro',
+    ];
+}
+
 function provider_registry(): array
 {
     return [

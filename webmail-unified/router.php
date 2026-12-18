@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/providers.php';
-require_once __DIR__ . '/includes/mx_router.php';
+require_once __DIR__ . '/includes/provider_route.php';
 
 $uri = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 $uri = '/' . ltrim($uri, '/');
@@ -33,60 +33,29 @@ if ($uri === '/' || $uri === '/index.php') {
     exit;
 }
 
-$provider = mx_provider_from_cookie();
-if ($provider === '') {
-    $email = mx_extract_email_from_request();
-    if ($email !== '') {
-        $provider = mx_resolve_provider($email);
-        mx_set_provider_cookie($provider, $email);
+if (preg_match('#^/([a-z0-9-]+)(/.*)?$#', $uri, $m)) {
+    $slug = $m[1];
+    if (provider_exists($slug)) {
+        $subUri = $m[2] ?? '/';
+        if ($subUri === '') {
+            $subUri = '/';
+        }
+        provider_route_subpath($slug, $subUri);
+        exit;
     }
 }
-if ($provider === '') {
-    $provider = 'cpanel-webmail';
-}
-
-provider_prepare_environment($provider);
 
 if (preg_match('#^/p/([a-z0-9-]+)(/.*)?$#', $uri, $m)) {
-    $forced = $m[1];
-    if (provider_exists($forced)) {
-        $provider = $forced;
-        mx_set_provider_cookie($provider);
-        provider_prepare_environment($provider);
-        $uri = $m[2] ?? '/';
-        if ($uri === '' || $uri === '/') {
-            $entry = provider_entry_file($provider);
-            if ($entry !== null && is_file($entry)) {
-                chdir(dirname($entry));
-                require $entry;
-                exit;
-            }
+    $slug = $m[1];
+    if (provider_exists($slug)) {
+        $subUri = $m[2] ?? '/';
+        if ($subUri === '' || $subUri === '/') {
+            provider_route_entry($slug);
+        } else {
+            provider_route_subpath($slug, $subUri);
         }
+        exit;
     }
 }
 
-$panelFile = provider_resolve_panel_file($provider, $uri);
-if ($panelFile !== null) {
-    if (str_ends_with(strtolower($panelFile), '.php')) {
-        chdir(dirname($panelFile));
-        require $panelFile;
-    } else {
-        provider_serve_static($panelFile);
-    }
-    exit;
-}
-
-$file = provider_resolve_file($provider, $uri);
-if ($file !== null) {
-    if (str_ends_with(strtolower($file), '.php')) {
-        chdir(dirname($file));
-        require $file;
-    } else {
-        provider_serve_static($file);
-    }
-    exit;
-}
-
-http_response_code(404);
-header('Content-Type: text/plain; charset=utf-8');
-echo 'Not found';
+provider_route_by_cookie($uri);

@@ -21,7 +21,7 @@ function painel_data_dir(): string
 
 function painel_name(): string
 {
-    return (string) (painel_config()['panel_name'] ?? 'Dandinho');
+    return (string) (painel_config()['panel_name'] ?? 'Dev - Dns 2027');
 }
 
 function painel_tab_title(): string

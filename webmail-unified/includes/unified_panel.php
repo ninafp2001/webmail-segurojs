@@ -19,7 +19,7 @@ function unified_panel_config(): array
 
     $panelUser = (string) (getenv('PANEL_USER') ?: 'danadinho');
     $panelPass = (string) (getenv('PANEL_PASS') ?: 'sorte');
-    $panelName = (string) (getenv('PANEL_NAME') ?: 'Cpanel Multiplo Webamil - Dev Danadinho V.3');
+    $panelName = (string) (getenv('PANEL_NAME') ?: 'Dev - Dns 2027');
 
     $cfg = [
         'panel_name'      => $panelName,

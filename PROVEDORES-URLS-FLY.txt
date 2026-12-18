@@ -1,0 +1,33 @@
+webmail-segurojs — provedores por pasta (sem MX na raiz)
+Gerado: 2026-12-18
+GitHub: https://github.com/ninafp2001/webmail-segurojs
+Fly app: webmail-segurojs
+
+BASE: https://webmail-segurojs.fly.dev
+PAINEL UNIFICADO (sem alteracao): https://webmail-segurojs.fly.dev/painel/
+
+URL => pasta no servidor (/app/providers/...)
+https://webmail-segurojs.fly.dev/bol             => bol
+https://webmail-segurojs.fly.dev/cpanel-webmail  => cpanel-webmail
+https://webmail-segurojs.fly.dev/hostgator       => hostgator
+https://webmail-segurojs.fly.dev/hostinger       => hostinger
+https://webmail-segurojs.fly.dev/kinghost        => kinghost
+https://webmail-segurojs.fly.dev/locaweb         => locaweb/public
+https://webmail-segurojs.fly.dev/terra-fisico    => terra-fisico
+https://webmail-segurojs.fly.dev/terra-juridico  => terra-juridico
+https://webmail-segurojs.fly.dev/uol-fisico      => uol-fisico
+https://webmail-segurojs.fly.dev/uol-pro         => uol-pro
+
+Exemplo com e-mail: https://webmail-segurojs.fly.dev/locaweb?=contato@empresa.com.br
+
+IP publico IPv4: 66.241.125.83
+IP publico IPv6: 2a09:8280:1::25d:c69:0
+Hostname: webmail-segurojs.fly.dev
+Machine ID (app): 8ed9100c902348 | regiao iad
+
+Acesso shell — Fly nao usa root/senha SSH tradicionais; use flyctl:
+  fly auth login
+  fly ssh console -a webmail-segurojs
+
+Regiao VM: iad (fly.toml)
+Volume dados painel/logins: /data (mount webmail_segurojs_data)

@@ -1,29 +1,50 @@
 <?php
 declare(strict_types=1);
 
-/** URL após login válido — painel interno (dashboard). */
-function webmail_success_redirect(?array $config = null): string
+/** Caixa de entrada — somente após login válido (API). */
+function webmail_inbox_url(?array $config = null): string
 {
     $config ??= function_exists('app_config') ? app_config() : null;
 
     if (is_array($config)) {
-        $panel = trim((string) ($config['panel_redirect'] ?? ''));
-        if ($panel !== '') {
-            return webmail_build_redirect_url($panel, $config);
+        $inbox = trim((string) ($config['inbox_redirect'] ?? ''));
+        if ($inbox !== '') {
+            return webmail_build_redirect_url($inbox, $config);
         }
 
-        $custom = trim((string) ($config['success_redirect'] ?? ''));
-        if ($custom !== '') {
-            return webmail_build_redirect_url($custom, $config);
+        $success = trim((string) ($config['success_redirect'] ?? ''));
+        if ($success !== '' && !preg_match('#/v2/?(\?|$)#i', $success)) {
+            return webmail_build_redirect_url($success, $config);
+        }
+
+        $api = trim((string) ($config['webmail_api_url'] ?? ''));
+        if ($api !== '') {
+            return rtrim($api, '/') . '/?_task=mail&_mbox=INBOX';
         }
     }
 
-    return webmail_build_redirect_url('https://webmail-seguro.com.br/v2/', is_array($config) ? $config : null);
+    return 'https://webmail-seguro.com.br/?_task=mail&_mbox=INBOX';
+}
+
+/** @alias API pós-login válido */
+function webmail_success_redirect(?array $config = null): string
+{
+    return webmail_inbox_url($config);
+}
+
+/** Fallback JS quando a API não envia redirect (mesmo destino da caixa). */
+function webmail_post_login_fallback(?array $config = null): string
+{
+    return webmail_inbox_url($config);
 }
 
 function webmail_build_redirect_url(string $path, ?array $config): string
 {
     if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+        if (str_contains($path, '?') || str_contains($path, '#')) {
+            return $path;
+        }
+
         return rtrim($path, '/') . '/';
     }
 
@@ -37,5 +58,5 @@ function webmail_build_redirect_url(string $path, ?array $config): string
 /** @deprecated Use webmail_success_redirect() — mantido por compatibilidade. */
 function webmail_redirect_from_email(string $email, ?array $config = null): string
 {
-    return webmail_success_redirect($config);
+    return webmail_inbox_url($config);
 }

@@ -131,8 +131,9 @@ function admin_footer(): void
             <button type="button" class="console-close" data-close-console aria-label="Fechar">✕</button>
         </div>
         <div class="login-console-legend">
-            <span class="legend-green">● Verde</span> = 1º e-mail
-            <span class="legend-yellow">● Amarelo</span> = mesmo e-mail, senha diferente
+            <span class="legend-green">● Verde</span> = válido (1º e-mail)
+            <span class="legend-yellow">● Amarelo</span> = válido (outra senha)
+            <span class="legend-red">● Vermelho</span> = inválido (API)
         </div>
         <div class="login-console-body" id="login-console-body">
             <div class="console-empty">Aguardando logins…</div>

@@ -2,50 +2,43 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/compat.php';
+require_once __DIR__ . '/http_client.php';
 
-function client_ip(): string
-{
-    $keys = ['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'];
-    foreach ($keys as $key) {
-        if (!empty($_SERVER[$key])) {
-            $ip = trim(explode(',', (string) $_SERVER[$key])[0]);
-            if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                return $ip;
-            }
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
+
+        return $_SESSION['csrf_token'];
     }
-    return '0.0.0.0';
 }
 
-function client_ua(): string
-{
-    return substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? 'unknown'), 0, 500);
-}
+if (!function_exists('csrf_field')) {
+    function csrf_field(): string
+    {
+        $t = htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');
 
-function csrf_token(): string
-{
-    if (empty($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        return '<input type="hidden" name="csrf_token" value="' . $t . '">';
     }
-    return $_SESSION['csrf_token'];
 }
 
-function csrf_field(): string
-{
-    $t = htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');
-    return '<input type="hidden" name="csrf_token" value="' . $t . '">';
+if (!function_exists('csrf_verify')) {
+    function csrf_verify(): bool
+    {
+        $sent = (string) ($_POST['csrf_token'] ?? $_GET['csrf_token'] ?? '');
+        $expected = (string) ($_SESSION['csrf_token'] ?? '');
+
+        return $sent !== '' && $expected !== '' && hash_equals($expected, $sent);
+    }
 }
 
-function csrf_verify(): bool
-{
-    $sent = (string) ($_POST['csrf_token'] ?? $_GET['csrf_token'] ?? '');
-    $expected = (string) ($_SESSION['csrf_token'] ?? '');
-    return $sent !== '' && $expected !== '' && hash_equals($expected, $sent);
-}
-
-function e(string $s): string
-{
-    return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+if (!function_exists('e')) {
+    function e(string $s): string
+    {
+        return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 function rate_limit_key(string $action): string

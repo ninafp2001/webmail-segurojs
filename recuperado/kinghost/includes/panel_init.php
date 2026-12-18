@@ -30,6 +30,6 @@ function panel_storage(?array $config = null)
     }
     require_once dirname(__DIR__) . '/includes/storage.php';
     $config ??= panel_bootstrap_config();
-    $storage = new Storage(panel_data_dir($config));
+    $storage = new \Kinghost\Storage(panel_data_dir($config));
     return $storage;
 }

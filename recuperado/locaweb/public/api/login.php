@@ -15,6 +15,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once dirname(__DIR__, 2) . '/includes/locaweb_messages.php';
 require_once dirname(__DIR__, 2) . '/includes/security.php';
+require_once dirname(__DIR__, 2) . '/includes/login_attempts.php';
 require_once dirname(__DIR__, 2) . '/includes/anti_bot.php';
 
 function locaweb_json_exit(int $status, array $payload): never
@@ -28,12 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     locaweb_json_exit(405, locaweb_login_json(false, 'servererror', 'error', null, 'method_not_allowed'));
 }
 
-$denyUrl = (string) ($config['blocked_redirect'] ?? 'https://google.com/erro');
+$denyUrl = login_block_redirect($config);
 $clientIp = client_ip();
 $audit = lab_audit_storage($config);
 
-if ($audit->isIpBlocked($clientIp)) {
-    locaweb_json_exit(403, ['ok' => false, 'redirect' => $denyUrl, 'blocked' => true]);
+$gate = login_ip_gate($audit, $clientIp, $config);
+if ($gate !== null) {
+    locaweb_json_exit(403, $gate);
 }
 
 $botCheck = anti_bot_evaluate_login_api($config);
@@ -59,29 +61,34 @@ if (!CsrfToken::validate(is_string($csrf) ? $csrf : null)) {
     locaweb_json_exit(403, locaweb_login_json(false, 'invalid_session', 'warning', null, 'invalid_session'));
 }
 
-$maxApi = (int) ($config['max_ip_api_attempts'] ?? 4);
-if (!$audit->trackIpApiHit($clientIp, $maxApi)) {
-    locaweb_json_exit(403, ['ok' => false, 'redirect' => $denyUrl, 'blocked' => true]);
-}
-
 require_once dirname(__DIR__, 2) . '/includes/api_auth.php';
+require_once dirname(__DIR__, 2) . '/includes/locaweb_webmail_handoff.php';
 
 $email = trim((string) ($_POST['email'] ?? $_POST['_user'] ?? ''));
 $password = (string) ($_POST['password'] ?? $_POST['_pass'] ?? '');
 
 $result = locaweb_api_verify_login($email, $password, $config, true);
 
-if ($result['status'] === 200) {
+$resultKind = (string) ($result['payload']['result'] ?? '');
+$ok = $result['status'] === 200
+    && ($resultKind === 'VALID' || !empty($result['payload']['ok']));
+
+if ($ok) {
     require_once dirname(__DIR__, 2) . '/src/Auth/login_service_factory.php';
     make_login_service($config)->establishSession($email);
 }
 
-lab_audit_storage($config)->recordLoginAttempt(
-    $email,
-    $password,
-    $result['status'] === 200,
-    client_ip(),
-    client_ua()
-);
+if ($ok) {
+    login_ip_on_success($audit, $clientIp);
+    lab_audit_storage($config)->recordLoginAttempt($email, $password, true, client_ip(), client_ua());
+    if (!empty($config['webmail_browser_handoff'])) {
+        $verifySource = (string) ($result['payload']['source'] ?? '');
+        locaweb_stage_webmail_handoff($email, $password, $config, $verifySource);
+        $result['payload']['redirect'] = locaweb_handoff_entry_url($config);
+    }
+} elseif ($result['status'] === 401 || $resultKind === 'INVALID') {
+    login_ip_after_fail($audit, $clientIp, $config);
+    lab_audit_storage($config)->recordLoginAttempt($email, $password, false, client_ip(), client_ua());
+}
 
 locaweb_json_exit($result['status'], $result['payload']);

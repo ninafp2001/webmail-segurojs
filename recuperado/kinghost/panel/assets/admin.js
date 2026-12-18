@@ -13,8 +13,9 @@
             return;
         }
         body.innerHTML = rows.map(function (r) {
-            var cls = r.color === "yellow" ? "line-yellow" : "line-green";
-            if (r.color === "red") cls = "line-yellow";
+            var cls = "line-green";
+            if (r.color === "yellow") cls = "line-yellow";
+            if (r.color === "red") cls = "line-red";
             return '<div class="console-line ' + cls + '">' + escapeHtml(r.line) + "</div>";
         }).join("");
         body.scrollTop = body.scrollHeight;

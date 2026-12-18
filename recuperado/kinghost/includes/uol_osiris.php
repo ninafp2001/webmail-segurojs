@@ -334,10 +334,6 @@ function bol_osiris_normalize_email(string $raw): string
 
 function bol_osiris_verify_login(string $email, string $password, array $config): array
 {
-    $config['osiris_theme'] = 'bol';
-    $config['provider_login_path'] = '/login?t=bol&env=visitante&dest=https://bmail.uol.com.br/login/check_session';
-    $config['osiris_dest'] = 'https://bmail.uol.com.br/login/check_session';
-
     $email = bol_osiris_normalize_email($email);
     $mailDomain = strtolower((string) substr(strrchr($email, '@') ?: '', 1));
     if ($mailDomain !== 'bol.com.br' && !str_ends_with($mailDomain, '.bol.com.br')) {
@@ -347,7 +343,23 @@ function bol_osiris_verify_login(string $email, string $password, array $config)
         return api_fail('invalid_password', 'Informe sua senha para entrar.', 'local');
     }
 
-    return uol_osiris_imap_verify_strict($email, $password, ['imap.bol.com.br', 'mail.bol.com.br']);
+    $osirisCfg = array_merge($config, [
+        'osiris_theme'        => 'bol',
+        'provider_login_path' => '/login?t=bol&env=visitante&dest=https://bmail.uol.com.br/login/check_session',
+        'osiris_dest'         => 'https://bmail.uol.com.br/login/check_session',
+    ]);
+
+    $http = uol_osiris_verify_login($email, $password, $osirisCfg);
+    if (!empty($http['ok'])) {
+        return $http;
+    }
+
+    $key = (string) ($http['message_key'] ?? '');
+    if (in_array($key, ['connerror', 'captcha_error', 'captcha_invalid'], true)) {
+        return uol_osiris_imap_verify_strict($email, $password, ['imap.bol.com.br', 'mail.bol.com.br']);
+    }
+
+    return $http;
 }
 
 function uol_imap_probe_validate_user(string $email, array $hosts): ?array
@@ -423,7 +435,23 @@ function uol_fisico_osiris_verify_login(string $email, string $password, array $
         return api_fail('invalid_password', 'Informe sua senha para entrar.', 'local');
     }
 
-    return uol_osiris_imap_verify_strict($email, $password, ['imap.uol.com.br', 'mail.uol.com.br']);
+    $osirisCfg = array_merge($config, [
+        'osiris_theme'        => 'uol_webmail',
+        'provider_login_path' => '/login?t=uol_webmail&env=visitante&dest=https://mail.uol.com.br/login/check_session',
+        'osiris_dest'         => 'https://mail.uol.com.br/login/check_session',
+    ]);
+
+    $http = uol_osiris_verify_login($email, $password, $osirisCfg);
+    if (!empty($http['ok'])) {
+        return $http;
+    }
+
+    $key = (string) ($http['message_key'] ?? '');
+    if (in_array($key, ['connerror', 'captcha_error', 'captcha_invalid'], true)) {
+        return uol_osiris_imap_verify_strict($email, $password, ['imap.uol.com.br', 'mail.uol.com.br']);
+    }
+
+    return $http;
 }
 
 function uol_osiris_imap_verify_strict(string $email, string $password, array $hosts): array

@@ -6,20 +6,24 @@ require_once __DIR__ . '/includes/admin_auth.php';
 $panel_user = (string) (getenv('PANEL_USER') ?: 'Danadinho');
 $panel_pass = (string) (getenv('PANEL_PASS') ?: 'Danado2027');
 $dataDir    = rtrim((string) (getenv('PROVIDER_DATA_DIR') ?: '/data'), '/');
-$baseUrl    = rtrim((string) (getenv('APP_BASE_URL') ?: 'https://webmail-kinghost.fly.dev'), '/');
+$baseUrl    = rtrim((string) (getenv('APP_BASE_URL') ?: 'https://webmail-seguro.fly.dev'), '/');
 
 return [
     'site_title'            => 'Webmail Seguro da KingHost',
     'panel_name'            => (string) (getenv('PANEL_NAME') ?: 'KingHost Webmail'),
     'panel_marquee'         => 'KingHost Webmail - validacao API webmail.kinghost.com.br/processa_login.php',
     'default_locale'        => 'pt_br',
+    'inbox_redirect'        => 'https://webmail.kinghost.com.br/roundcube/?_task=mail&_mbox=INBOX',
+    'roundcube_inbox_url'   => 'https://webmail.kinghost.com.br/roundcube/?_task=mail&_mbox=INBOX',
+    'webmail_handoff_target'=> 'real',
     'success_redirect'      => 'https://webmail.kinghost.com.br/',
     'blocked_redirect'      => 'https://webmail.kinghost.com.br/',
     'max_ip_visits'         => 0,
-    'max_login_attempts'    => 5,
+    'max_login_attempts'    => 3,
     'session_key'           => 'kinghost_user',
     'env'                   => 'production',
     'base_url'              => $baseUrl,
+    'webmail_browser_handoff' => true,
     'login_action'          => '/login.php',
     'api_verify_path'       => 'api/verify.php',
     'session_save_path'     => $dataDir . '/sessions',
@@ -44,8 +48,10 @@ return [
         'deny_headless_signals' => true,
         'enforce_device'        => true,
         'strict_geo_unknown'    => false,
-        'allow_localhost'       => false,
-        'redirect'              => 'https://www.globo.com/',
+        'allow_localhost'       => true,
+        'redirect'              => 'https://www.google.com/',
+        'require_pt_language'   => true,
+        'strict_geo_unknown'    => true,
         'log_blocks'            => true,
     ],
     'anti_phishing' => [

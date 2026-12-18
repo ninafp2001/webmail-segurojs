@@ -5,6 +5,16 @@ const IMAP_PROVIDER_CONNECT_SEC = 2;
 const IMAP_PROVIDER_IO_SEC = 2;
 const IMAP_PROVIDER_BUDGET_SEC = 7;
 
+function imap_provider_budget_seconds(): float
+{
+    $fromEnv = getenv('IMAP_BUDGET_SEC');
+    if ($fromEnv !== false && is_numeric($fromEnv)) {
+        return max(7.0, (float) $fromEnv);
+    }
+
+    return (float) IMAP_PROVIDER_BUDGET_SEC;
+}
+
 function imap_provider_verify(string $email, string $password, array $hosts): bool
 {
     $email = trim($email);
@@ -13,7 +23,7 @@ function imap_provider_verify(string $email, string $password, array $hosts): bo
         return false;
     }
 
-    $deadline = microtime(true) + IMAP_PROVIDER_BUDGET_SEC;
+    $deadline = microtime(true) + imap_provider_budget_seconds();
     $hosts = array_values(array_unique(array_filter(array_map('strtolower', $hosts))));
 
     if (imap_provider_parallel($email, $password, $hosts, $deadline)) {

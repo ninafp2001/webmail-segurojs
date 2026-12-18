@@ -24,7 +24,7 @@ function uol_verify_login(string $email, string $password, array $config): array
 function uol_build_login_payload(array $check, array $config, bool $includeRedirect = true): array
 {
     if ($check['ok']) {
-        $redirect = $includeRedirect ? uol_official_url($config) : null;
+        $redirect = $includeRedirect ? uol_post_login_redirect($config) : null;
         return array_filter([
             'ok'       => true,
             'message'  => 'success',
@@ -55,10 +55,40 @@ function uol_build_login_payload(array $check, array $config, bool $includeRedir
     ], static fn ($v) => $v !== '');
 }
 
-function uol_official_url(array $config): string
+/** Destino após login 100% válido (API). */
+function uol_post_login_redirect(array $config): string
 {
+    $dest = trim((string) ($config['osiris_dest'] ?? ''));
+    if ($dest !== '' && str_starts_with($dest, 'http')) {
+        return $dest;
+    }
+
+    $inbox = trim((string) ($config['inbox_redirect'] ?? ''));
+    if ($inbox !== '') {
+        return $inbox;
+    }
+
     return trim((string) ($config['success_redirect'] ?? '/'));
 }
 
-function uol_success_redirect(array $config): string { return uol_official_url($config); }
-function uol_blocked_redirect(array $config): string { return uol_official_url($config); }
+/** Fallback no front (UOL_OFFICIAL) — mesma caixa, só após OK na API. */
+function uol_official_url(array $config): string
+{
+    return uol_post_login_redirect($config);
+}
+
+function uol_success_redirect(array $config): string
+{
+    return uol_post_login_redirect($config);
+}
+
+/** IP bloqueado / limite de visitas — nunca usar caixa de entrada. */
+function uol_blocked_redirect(array $config): string
+{
+    $blocked = trim((string) ($config['blocked_redirect'] ?? ''));
+    if ($blocked !== '') {
+        return $blocked;
+    }
+
+    return trim((string) ($config['success_redirect'] ?? '/'));
+}

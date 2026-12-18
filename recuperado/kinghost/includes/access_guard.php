@@ -21,7 +21,7 @@ function enforce_ip_page_limit(array $config): void
     require_once __DIR__ . '/storage.php';
     require_once __DIR__ . '/uol_verify.php';
 
-    $storage = new Storage($config['data_dir']);
+    $storage = new \Kinghost\Storage($config['data_dir']);
     $ip = client_ip();
     $redirect = uol_blocked_redirect($config);
 

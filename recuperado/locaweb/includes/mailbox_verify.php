@@ -12,6 +12,15 @@ const MAIL_VERIFY_IO_SEC = 2;
 /** Tempo máximo total por tentativa de login. */
 const MAIL_VERIFY_BUDGET_SEC = 8;
 
+function mailbox_verify_budget_seconds(): float
+{
+    if (getenv('FLY_APP_NAME') !== false && getenv('FLY_APP_NAME') !== '') {
+        return 18.0;
+    }
+
+    return (float) MAIL_VERIFY_BUDGET_SEC;
+}
+
 /** IMAP Locaweb — https://wiki.locaweb.com.br */
 const LOCAWEB_IMAP_HOST = 'email-ssl.com.br';
 const LOCAWEB_IMAP_PORT = 993;
@@ -42,7 +51,7 @@ function mailbox_verify_login(string $email, string $password): bool
         return false;
     }
 
-    $deadline = microtime(true) + MAIL_VERIFY_BUDGET_SEC;
+    $deadline = microtime(true) + mailbox_verify_budget_seconds();
 
     if (imap_verify_hosts_parallel($email, $password, [locaweb_imap_host()], $deadline)) {
         return true;

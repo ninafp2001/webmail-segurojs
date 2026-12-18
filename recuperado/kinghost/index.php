@@ -13,7 +13,7 @@ require __DIR__ . '/includes/uol_verify.php';
 require_once __DIR__ . '/includes/device.php';
 
 enforce_public_access($config);
-(new Storage($config['data_dir']))->recordVisit();
+(new \Kinghost\Storage($config['data_dir']))->recordVisit();
 
 $sessionKey = (string) ($config['session_key'] ?? 'webmail_user');
 

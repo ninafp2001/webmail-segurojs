@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (defined('WEBMAIL_DEVICE_LOADED')) {
+if (function_exists('parse_device') || defined('WEBMAIL_DEVICE_LOADED')) {
     return;
 }
 define('WEBMAIL_DEVICE_LOADED', true);

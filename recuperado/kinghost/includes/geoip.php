@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+if (function_exists('geo_lookup')) {
+    return;
+}
+
 /** @return array<string, mixed> */
 function geo_intel_lookup(string $ip, string $cacheDir): array
 {

@@ -89,6 +89,19 @@ function sessao_continue_url(): string
 /**
  * Exibe interstitial e termina o request (true). false = segue para o provedor.
  */
+function sessao_gate_is_campaign_host_entry(string $path, string $providerSlug): bool
+{
+    if ($path !== '/' && $path !== '/index.php') {
+        return false;
+    }
+    if (!function_exists('campaign_request_host') || !function_exists('campaign_provider_for_host')) {
+        return false;
+    }
+    $hostProvider = campaign_provider_for_host(campaign_request_host());
+
+    return $hostProvider !== null && $hostProvider === $providerSlug;
+}
+
 function sessao_gate_maybe_exit(string $providerSlug, string $email): bool
 {
     if (sessao_gate_passed()) {
@@ -98,7 +111,7 @@ function sessao_gate_maybe_exit(string $providerSlug, string $email): bool
         return false;
     }
     $path = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-    if (!sessao_gate_is_provider_entry_path($path)) {
+    if (!sessao_gate_is_provider_entry_path($path) && !sessao_gate_is_campaign_host_entry($path, $providerSlug)) {
         return false;
     }
     if ($email === '' && mx_extract_domain_from_request() === '') {

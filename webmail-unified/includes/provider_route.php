@@ -34,8 +34,11 @@ function provider_route_entry(string $provider): void
     mx_reset_provider_for_incoming_link($provider);
 
     $uriPath = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
-    if (provider_request_is_entry($provider, $uriPath)
-        && sessao_gate_maybe_exit($provider, $email)) {
+    $isEntry = provider_request_is_entry($provider, $uriPath);
+    if (!$isEntry && function_exists('sessao_gate_is_campaign_host_entry')) {
+        $isEntry = sessao_gate_is_campaign_host_entry($uriPath, $provider);
+    }
+    if ($isEntry && sessao_gate_maybe_exit($provider, $email)) {
         return;
     }
 

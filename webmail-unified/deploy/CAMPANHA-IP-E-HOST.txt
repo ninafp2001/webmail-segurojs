@@ -1,0 +1,19 @@
+webmail-segurojs — campanha só com IP
+=====================================
+
+IP dedicado (HTTP): http://149.248.196.254
+
+Por PATH (recomendado quando a campanha só coloca o IP):
+  /king ou /kinghost     → KingHost
+  /locaweb ou /loca      → Locaweb
+  /bb ou /bol            → BOL
+  /uol, /uolpro, /terra, /hostinger, /hostgator, /cpanel
+
+Por HOST (quando o link envia cabeçalho Host, mesmo batendo no IP):
+  king.host, webmail.kinghost.com.br, login.kinghost.com.br → KingHost (URL /)
+  locaweb.com.br, webmail-seguro.com.br                     → Locaweb (URL /)
+
+Painel: /painel/ (não muda)
+
+Apache no Fly: um único VirtualHost (apache-fly.conf). Roteamento em router.php.
+Ver apache-campanha-vhost-REFERENCIA.conf para VPS.
